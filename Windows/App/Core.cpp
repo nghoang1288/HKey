@@ -559,7 +559,7 @@ static void ApplySmartSwitch() {
         vLanguage = _languageTemp & 0x01;
         VKLanguageChanged(false);
         TLContext(vLanguage);
-        startNewSession();
+        resetTypingSession();
     }
 }
 
@@ -623,7 +623,7 @@ static void onForegroundChangedInternal() {
             ApplySmartSwitch();
         }
     }
-    startNewSession();
+    resetTypingSession();
 }
 
 static void onSiteChangedInternal(const std::wstring& host) {
@@ -640,12 +640,12 @@ static void onSiteChangedInternal(const std::wstring& host) {
         _autoCapHelper.reset();
         ResetEnglishWord(true);
         _autoFixUndo.active = false;
-        startNewSession();
+        resetTypingSession();
     } else if (vKeyCurrentWordLength() == 0) {
         _autoCapHelper.reset();
         ResetEnglishWord(true);
         _autoFixUndo.active = false;
-        startNewSession();
+        resetTypingSession();
     }
 }
 
@@ -879,17 +879,17 @@ static void switchLanguage(const char* via) {
         _async.pendingSoundLang = vLanguage;
     }
     VKLanguageChanged(true);
-    startNewSession();
+    resetTypingSession();
 }
 static void setLanguageByUserInternal(int lang) {
     if (vLanguage == lang) return;
     PauseAutoSwitchAfterManual(); _autoFixUndo.active = false; _autoCorrectUndoneRaw[0] = 0; _autoCapHelper.reset(); macro::reset(); ResetEnglishWord(true);
-    vLanguage = lang ? 1 : 0; TLManual("menu", vLanguage); VKLanguageChanged(true); startNewSession();
+    vLanguage = lang ? 1 : 0; TLManual("menu", vLanguage); VKLanguageChanged(true); resetTypingSession();
 }
 static void setLanguageQuietInternal(int lang) {
     _autoFixUndo.active = false; _autoCorrectUndoneRaw[0] = 0; _autoCapHelper.reset(); macro::reset(); ResetEnglishWord(true);
     _autoPauseUntil = 0; vAutoSwitchByTyping = _cfg.autoSwitchByTyping;
-    vLanguage = lang ? 1 : 0; VKLanguageChanged(false); startNewSession();
+    vLanguage = lang ? 1 : 0; VKLanguageChanged(false); resetTypingSession();
 }
 
 // ---- Auto switch helpers (same as VikeyCore.mm) ---------------------------------------------
@@ -936,7 +936,7 @@ static bool UndoAutoFixWithBackspace() {
     }
     TLUndo();
     if (vLanguage != _autoFixUndo.language) { vLanguage = _autoFixUndo.language; VKLanguageChanged(true); }
-    startNewSession();
+    resetTypingSession();
     ResetEnglishWord(false);
     strncpy(_autoCorrectUndoneRaw, undoneRaw, 31);
     _autoCorrectUndoneRaw[31] = 0;
@@ -951,7 +951,7 @@ static bool UndoAutoFixWithBackspace() {
 }
 static void AutoSwitchTo(int language, const char* rule) {
     if (vLanguage == language) return;
-    TLAuto(rule, language); vLanguage = language; VKLanguageChanged(true); startNewSession(); vAutoSwitchForget();
+    TLAuto(rule, language); vLanguage = language; VKLanguageChanged(true); resetTypingSession(); vAutoSwitchForget();
 }
 
 // ---- Typo & transposition Auto-correct (TouchModel) ------------------------------------------
@@ -1097,7 +1097,7 @@ static bool TryAutoCorrectAtBreak(bool shift, const Uint32* enSnapKeys = nullptr
     if (vAutoSwitchByTyping && cand[0].vietnamese != vLanguage) {
         AutoSwitchTo(cand[0].vietnamese, cand[0].vietnamese ? "autocorrect_to_vi" : "autocorrect_to_en");
     } else {
-        startNewSession();
+        resetTypingSession();
     }
     ResetEnglishWord(true);
     macro::reset();
@@ -1281,7 +1281,7 @@ static LRESULT CALLBACK keyboardHook(int nCode, WPARAM wParam, LPARAM lParam) {
         macro::reset();
         _autoCapHelper.reset();
         ResetEnglishWord(true);
-        startNewSession();
+        resetTypingSession();
         return CallNextHookEx(_kbHook, nCode, wParam, lParam);
     }
 
@@ -1356,7 +1356,7 @@ static LRESULT CALLBACK keyboardHook(int nCode, WPARAM wParam, LPARAM lParam) {
             batchDelimiterKey((WORD)k->vkCode, shift, _rawExtended);
             flushBatch();
 
-            startNewSession();
+            resetTypingSession();
             ResetEnglishWord(true);
             _autoFixUndo.active = false;
             _autoCorrectUndoneRaw[0] = 0;
@@ -1483,12 +1483,12 @@ static LRESULT CALLBACK hookMsgProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         return 0;
     }
     case WM_HOOK_RESET_TYPING:
-        ResetEnglishWord(true); _autoFixUndo.active = false; _autoCorrectUndoneRaw[0] = 0; _autoCapHelper.reset(); macro::reset(); startNewSession();
+        ResetEnglishWord(true); _autoFixUndo.active = false; _autoCorrectUndoneRaw[0] = 0; _autoCapHelper.reset(); macro::reset(); resetTypingSession();
         return 0;
     case WM_HOOK_INSERT_TEXT: {
         auto* txt = (std::wstring*)lp;
         if (txt) {
-            ResetEnglishWord(true); _autoFixUndo.active = false; _autoCapHelper.reset(); macro::reset(); startNewSession();
+            ResetEnglishWord(true); _autoFixUndo.active = false; _autoCorrectUndoneRaw[0] = 0; _autoCapHelper.reset(); macro::reset(); resetTypingSession();
             batchText(txt->c_str(), (int)txt->size());
             flushBatch();
             delete txt;

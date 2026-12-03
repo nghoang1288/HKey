@@ -559,6 +559,7 @@ void restoreLastTypingState() {
         TypingStateSnapshot snap = std::move(_typingStates.back());
         _typingStates.pop_back();
         if (!snap.word.empty()) {
+            tempDisableKey = false;
             if (snap.word[0] == KEY_SPACE) {
                 _spaceCount = (int)snap.word.size();
                 _index = 0;
@@ -580,6 +581,7 @@ void restoreLastTypingState() {
                 }
                 _stateIndex = (Byte)kn;
                 if (vCheckSpelling) checkSpelling();
+                else tempDisableKey = false;
             }
         }
     }
@@ -598,6 +600,14 @@ void startNewSession() {
     memset(TypingWord, 0, sizeof(TypingWord));
     memset(KeyStates, 0, sizeof(KeyStates));
     _longWordHelper.clear();
+}
+
+void resetTypingSession() {
+    startNewSession();
+    _spaceCount = 0;
+    _specialChar.clear();
+    _typingStates.clear();
+    vAutoSwitchForget();
 }
 
 int vKeyCurrentWordLength() {
@@ -2368,6 +2378,28 @@ bool vAutoSwitchCheckEnglishWord(const Uint32* keys, const int& count) {
 /*==========================================================================================================*/
 
 
+static bool removeLastKeyState(Uint16 key) {
+    for (int idx = (int)_stateIndex - 1; idx >= 0; idx--) {
+        if ((KeyStates[idx] & CHAR_MASK) == key) {
+            for (int m = idx; m + 1 < (int)_stateIndex; m++) KeyStates[m] = KeyStates[m + 1];
+            _stateIndex--;
+            KeyStates[_stateIndex] = 0;
+            int outDrop = 0;
+            for (int d = 0; d < _asDropN; d++) {
+                if (_asDropPos[d] > idx) _asDropPos[d]--;
+                if (_asDropPos[d] <= (int)_stateIndex) {
+                    _asDropPos[outDrop] = _asDropPos[d];
+                    _asDropKey[outDrop] = _asDropKey[d];
+                    outDrop++;
+                }
+            }
+            _asDropN = outDrop;
+            return true;
+        }
+    }
+    return false;
+}
+
 void vKeyHandleEvent(const vKeyEvent& event,
                      const vKeyEventState& state,
                      const Uint16& data,
@@ -2399,6 +2431,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
         
         _isCharKeyCode = state == KeyDown && std::find(_charKeyCode.begin(), _charKeyCode.end(), data) != _charKeyCode.end();
         if (!_isCharKeyCode) { //clear all line cache
+            _spaceCount = 0;
             _specialChar.clear();
             _typingStates.clear();
         } else { //check and save current word
@@ -2466,11 +2499,8 @@ void vKeyHandleEvent(const vKeyEvent& event,
                 restoreLastTypingState();
             }
         } else {
-            if (_stateIndex > 0) {
-                _stateIndex--;
-                while (_asDropN > 0 && _stateIndex < _asDropPos[_asDropN - 1]) _asDropN--;
-            }
-            if (_index > 0){
+            if (_index > 0) {
+                Uint32 deletedChar = TypingWord[_index - 1];
                 _index--;
                 if (_longWordHelper.size() > 0) {
                     //right shift
@@ -2481,9 +2511,43 @@ void vKeyHandleEvent(const vKeyEvent& event,
                     _longWordHelper.pop_back();
                     _index++;
                 }
-                if (vCheckSpelling)
-                    checkSpelling();
+                if (deletedChar & MARK_MASK) {
+                    Uint16 markKey = 0;
+                    if (deletedChar & MARK1_MASK) markKey = KEY_S;
+                    else if (deletedChar & MARK2_MASK) markKey = KEY_F;
+                    else if (deletedChar & MARK3_MASK) markKey = KEY_R;
+                    else if (deletedChar & MARK4_MASK) markKey = KEY_X;
+                    else if (deletedChar & MARK5_MASK) markKey = KEY_J;
+                    if (markKey) removeLastKeyState(markKey);
+                }
+                if (deletedChar & TONE_MASK) {
+                    removeLastKeyState((Uint16)(deletedChar & CHAR_MASK));
+                }
+                if (deletedChar & TONEW_MASK) {
+                    bool otherToneW = false;
+                    for (int xi = 0; xi < _index; xi++) {
+                        if (TypingWord[xi] & TONEW_MASK) { otherToneW = true; break; }
+                    }
+                    if (!otherToneW) {
+                        if (!removeLastKeyState(KEY_W)) {
+                            if (!removeLastKeyState(KEY_LEFT_BRACKET)) {
+                                removeLastKeyState(KEY_RIGHT_BRACKET);
+                            }
+                        }
+                    }
+                }
+                if (!removeLastKeyState((Uint16)(deletedChar & CHAR_MASK)) && _stateIndex > 0) {
+                    _stateIndex--;
+                    while (_asDropN > 0 && _stateIndex < _asDropPos[_asDropN - 1]) _asDropN--;
+                }
+            } else if (_stateIndex > 0) {
+                _stateIndex--;
+                while (_asDropN > 0 && _stateIndex < _asDropPos[_asDropN - 1]) _asDropN--;
             }
+            if (vCheckSpelling)
+                checkSpelling();
+            else
+                tempDisableKey = false;
             hBPC = 0;
             hNCC = 0;
             hExt = 2; //delete key

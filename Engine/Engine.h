@@ -203,6 +203,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
  * Start a new word
  */
 void startNewSession();
+void resetTypingSession();
 int vKeyCurrentWordLength();
 bool vKeyGetCurrentWordForAutoCorrect(char* rawLetters, int maxLetters, int* capsCount, bool* firstCap,
                                       Uint16* screenChars, int maxScreenChars, int* screenLen);

@@ -612,6 +612,132 @@ int wmain() {
         }
     }
 
+    // Test 10: Backspace & Session Reset Regression Coverage
+    printf("\n--- Test 10: Backspace & Session Reset Regression ---\n");
+    {
+        auto toUtf8Str = [](const std::u16string& t) {
+            std::string o;
+            for (char16_t c : t) {
+                unsigned u = c;
+                if (u < 0x80) o += (char)u;
+                else if (u < 0x800) { o += (char)(0xC0 | (u >> 6)); o += (char)(0x80 | (u & 63)); }
+                else { o += (char)(0xE0 | (u >> 12)); o += (char)(0x80 | ((u >> 6) & 63)); o += (char)(0x80 | (u & 63)); }
+            }
+            return o;
+        };
+        auto feedStr = [](VikeyDriver& drv, std::u16string& out, const char* keys) {
+            for (const char* p = keys; *p; p++) {
+                bool isCaps = false;
+                Uint16 code = K(*p, isCaps);
+                VKEdit e = drv.press(code, isCaps, 0);
+                for (int i = 0; i < e.deleteCount && !out.empty(); i++) out.pop_back();
+                out += e.text;
+            }
+        };
+
+        // 10a: resetTypingSession clears _typingStates & _spaceCount (no phantom previous word on Backspace)
+        {
+            VikeyDriver drv;
+            vLanguage = 1;
+            vCheckSpelling = 1;
+            vSetCheckSpelling();
+            drv.resetContext();
+            std::u16string screen;
+            feedStr(drv, screen, "chao ");
+            resetTypingSession();
+            screen.clear();
+            feedStr(drv, screen, "<<<tooi");
+            std::string got = toUtf8Str(screen);
+            if (got != "tôi") {
+                printf("[FAIL] 10a resetTypingSession + Backspace: got '%s', want 'tôi'\n", got.c_str());
+                failed++;
+            } else {
+                printf("[PASS] 10a resetTypingSession prevents phantom word on Backspace\n");
+            }
+        }
+
+        // 10b: Enter clears _spaceCount so Backspace afterwards does not restore previous word
+        {
+            VikeyDriver drv;
+            vLanguage = 1;
+            vCheckSpelling = 1;
+            vSetCheckSpelling();
+            drv.resetContext();
+            std::u16string screen;
+            feedStr(drv, screen, "chao ");
+            drv.press(KEY_RETURN, false, 0);
+            screen.clear();
+            feedStr(drv, screen, "<tooi");
+            std::string got = toUtf8Str(screen);
+            if (got != "tôi") {
+                printf("[FAIL] 10b Enter + Backspace: got '%s', want 'tôi'\n", got.c_str());
+                failed++;
+            } else {
+                printf("[PASS] 10b Enter + Backspace keeps Vietnamese typing working\n");
+            }
+        }
+
+        // 10c: vCheckSpelling = 0 clears tempDisableKey on Backspace after double-key undo
+        {
+            VikeyDriver drv;
+            drv.autoSwitch = false;
+            vLanguage = 1;
+            vCheckSpelling = 0;
+            vSetCheckSpelling();
+            drv.resetContext();
+            std::u16string screen;
+            feedStr(drv, screen, "coss<s");
+            std::string got = toUtf8Str(screen);
+            vCheckSpelling = 1;
+            vSetCheckSpelling();
+            if (got != "có") {
+                printf("[FAIL] 10c vCheckSpelling=0 double-key undo + Backspace: got '%s', want 'có'\n", got.c_str());
+                failed++;
+            } else {
+                printf("[PASS] 10c vCheckSpelling=0 resets tempDisableKey on Backspace\n");
+            }
+        }
+
+        // 10d & 10e: KeyStates stay synced with TypingWord after Backspace on accented characters
+        vKeyInit();
+        vLanguage = 1;
+        vCheckSpelling = 1;
+        vSetCheckSpelling();
+        auto typeRaw = [](const char* s) {
+            for (const char* p = s; *p; p++) {
+                bool isCaps = false;
+                Uint16 code = K(*p, isCaps);
+                vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, code, isCaps ? 1 : 0, false);
+            }
+        };
+        char rawBuf[32] = {};
+        Uint16 scrBuf[MAX_BUFF] = {};
+        int capsCnt = 0, scrLen = 0;
+        bool fCap = false;
+
+        resetTypingSession();
+        vAutoSwitchForget();
+        typeRaw("nhaf<ows");
+        if (!vKeyGetCurrentWordForAutoCorrect(rawBuf, sizeof(rawBuf), &capsCnt, &fCap, scrBuf, MAX_BUFF, &scrLen) ||
+            std::string(rawBuf) != "nhows" || scrLen != 3) {
+            printf("[FAIL] 10d 'nhaf<ows' KeyStates desync (raw=%s len=%d)\n", rawBuf, scrLen);
+            failed++;
+        } else {
+            printf("[PASS] 10d 'nhaf<ows' keeps KeyStates synced (raw=nhows)\n");
+        }
+
+        resetTypingSession();
+        vAutoSwitchForget();
+        typeRaw("tieengs<");
+        if (!vKeyGetCurrentWordForAutoCorrect(rawBuf, sizeof(rawBuf), &capsCnt, &fCap, scrBuf, MAX_BUFF, &scrLen) ||
+            std::string(rawBuf) != "tieens" || scrLen != 4) {
+            printf("[FAIL] 10e 'tieengs<' KeyStates desync (raw=%s len=%d)\n", rawBuf, scrLen);
+            failed++;
+        } else {
+            printf("[PASS] 10e 'tieengs<' keeps KeyStates synced (raw=tieens)\n");
+        }
+    }
+
     printf("\n===================================\n");
     if (failed == 0) {
         printf("ALL TESTS PASSED SUCCESSFULLY! (0 failures)\n");
