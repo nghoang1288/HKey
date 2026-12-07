@@ -1,4 +1,5 @@
 #include "Updater.h"
+#include "HKeyVersion.h"
 #include "Prefs.h"
 #include "resource.h"
 #include <winhttp.h>
@@ -23,14 +24,6 @@
 #pragma comment(lib, "bcrypt.lib")
 
 namespace vikey { namespace updater {
-
-#ifndef HKEY_VERSION
-#define HKEY_VERSION "1.2.3"
-#endif
-
-#define WIDEN2(x) L ## x
-#define WIDEN(x) WIDEN2(x)
-#define HKEY_VERSION_W WIDEN(HKEY_VERSION)
 
 #if defined(_M_ARM64)
 static const wchar_t* ARCH = L"arm64";

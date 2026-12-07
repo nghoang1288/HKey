@@ -1,15 +1,4 @@
-#ifndef HKEY_VERSION
-#ifdef VIKEY_VERSION
-#define HKEY_VERSION VIKEY_VERSION
-#else
-#define HKEY_VERSION "1.2.3"
-#endif
-#endif
-#ifndef HKEY_VERSION_W
-#define WIDEN2(x) L ## x
-#define WIDEN(x) WIDEN2(x)
-#define HKEY_VERSION_W WIDEN(HKEY_VERSION)
-#endif
+#include "HKeyVersion.h"
 // Vikey's windows on Windows, 1:1 with the macOS app (App/Views): the main window (header with
 // icon, wordmark, hotkey hint and the Tiếng Việt / English switch, then a grouped form), the
 // onboarding (OnboardingView.swift minus the Accessibility step), the About panel, the

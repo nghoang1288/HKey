@@ -3,9 +3,9 @@ on:
   push:
     branches: [windows, main]
     tags: ['v*']
-    paths: [Engine/**, Tools/autoswitch/**, Windows/**, .github/workflows/windows.yml, project.yml]
+    paths: [Engine/**, Tools/autoswitch/**, Windows/**, .github/workflows/windows.yml, VERSION]
   pull_request:
-    paths: [Engine/**, Tools/autoswitch/**, Windows/**, .github/workflows/windows.yml, project.yml]
+    paths: [Engine/**, Tools/autoswitch/**, Windows/**, .github/workflows/windows.yml, VERSION]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -36,12 +36,11 @@ jobs:
       - name: Engine lock (rule cases, golden, Telex lock, driver parity, perf)
         run: pwsh Windows/check.ps1
         shell: pwsh
-      - name: Build app (version from project.yml)
+      - name: Build app (version from VERSION)
         if: hashFiles('Windows/App/CMakeLists.txt') != ''
         run: |
-          $ver = (Select-String -Path project.yml -Pattern 'MARKETING_VERSION: "([^"]+)"').Matches[0].Groups[1].Value
+          $ver = (Get-Content VERSION -Raw).Trim()
           "HKEY_VERSION=$ver" >> $env:GITHUB_ENV
-          "VIKEY_VERSION=$ver" >> $env:GITHUB_ENV
           cmake -S Windows -B Windows/build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build Windows/build --config Release --target hkey
         shell: pwsh
@@ -65,7 +64,7 @@ jobs:
         id: rel
         shell: pwsh
         run: |
-          $ver = (Select-String -Path project.yml -Pattern 'MARKETING_VERSION: "([^"]+)"').Matches[0].Groups[1].Value
+          $ver = (Get-Content VERSION -Raw).Trim()
           $tag = if ("${{ inputs.release_tag }}" -ne "") {
             "${{ inputs.release_tag }}"
           } elseif ("${{ github.ref }}".StartsWith("refs/tags/v")) {
