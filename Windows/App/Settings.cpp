@@ -4,6 +4,8 @@
 // onboarding (OnboardingView.swift minus the Accessibility step), the About panel, the
 // Acknowledgements window and the typing-log window. Drawn with GDI+ so the toggles, segmented
 // control and rounded groups look like the macOS ones; text with emoji through DirectWrite.
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Add HKey branding/About links, RotationalTone, Blacklist, AutoCorrect, Terminal delay, and AutoCap settings UI.
 #ifndef _HAS_STD_BYTE
 #define _HAS_STD_BYTE 0
 #endif
@@ -733,6 +735,7 @@ static void afterHotkeyChange() {
 // ---- acknowledgements (AcknowledgementsView.swift; App/Model/Acknowledgements.swift minus Sparkle) ----------------
 struct Credit { const wchar_t* name; const wchar_t* by; const wchar_t* license; const wchar_t* url; };
 static const Credit ACK_CODE[] = {
+    {L"Vikey", L"Tony Dinh", L"GPL-3.0", L"https://github.com/tonyminibot/Vikey"},
     {L"OpenKey", L"Tuyen Mai", L"GPL-3.0", L"https://github.com/tuyenvm/OpenKey"},
     {L"TweetNaCl", L"Daniel J. Bernstein et al.", L"public domain", L"https://tweetnacl.cr.yp.to"},
     {L"Inno Setup", L"Jordan Russell, Martijn Laan", L"Inno Setup License", L"https://jrsoftware.org/isinfo.php"},

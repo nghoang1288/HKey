@@ -5,6 +5,9 @@
 //  Created by Tuyen on 1/18/19.
 //  Copyright © 2019 Tuyen Mai. All rights reserved.
 //
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Add RotationalTone option, resetTypingSession(), KeyStates sync on Backspace, and Windows fixes.
+//
 #include <iostream>
 #include <algorithm>
 #include "Engine.h"

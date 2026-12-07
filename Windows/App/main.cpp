@@ -1,4 +1,6 @@
 // HKey for Windows: tray icon (V / E), menu, and the UI message loop.
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Rebrand tray/menu/mutex for HKey, wire Macro toggle, skip forced first-run onboarding, and initialize HKey updater.
 #include <windows.h>
 #include <shellapi.h>
 #include <string>

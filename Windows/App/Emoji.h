@@ -1,4 +1,6 @@
 // Emoji picker: Direct2D + DirectWrite popup drawn borderless with WS_EX_NOACTIVATE.
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Export HKey emoji picker API.
 #pragma once
 #include <windows.h>
 

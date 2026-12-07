@@ -1,5 +1,7 @@
 // The keyboard core on Windows: the low-level keyboard/mouse hooks that feed the Telex engine,
 // smart switch per app/website, auto switch by typing, and the typing log.
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Extend core settings sync, macro/auto-correct hooks, and HKey namespace exports.
 #pragma once
 #include <windows.h>
 #include <cwctype>

@@ -1,4 +1,6 @@
 // Emoji picker: data + search (port of App/Model/EmojiSearch.swift) and the popup (port of App/Views/EmojiPicker.swift).
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Adapt emoji picker integration for HKey Windows build.
 #ifndef _HAS_STD_BYTE
 #define _HAS_STD_BYTE 0
 #endif

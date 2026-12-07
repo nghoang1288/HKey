@@ -1,3 +1,5 @@
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Store preferences under HKCU\Software\HKey, add blacklist/Terminal delay/AutoCap settings, and migrate legacy Task Scheduler autostart.
 #include "Prefs.h"
 #include <shlobj.h>
 #include <shellapi.h>

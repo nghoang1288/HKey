@@ -2,6 +2,9 @@
 //  TouchModel.cpp
 //  Vikey
 //
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Add candidate bounds and zero-width key guards for desktop auto-correct.
+//
 
 #include "TouchModel.h"
 #include "Engine.h"

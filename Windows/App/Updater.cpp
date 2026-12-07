@@ -1,3 +1,5 @@
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Replace Sparkle/vikey.app appcast with GitHub Releases updater and SHA-256 verification.
 #include "Updater.h"
 #include "HKeyVersion.h"
 #include "Prefs.h"

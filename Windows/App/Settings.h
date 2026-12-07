@@ -1,3 +1,5 @@
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Declare HKey Settings, About, Acknowledgements, and Typing Log windows.
 #pragma once
 #include <windows.h>
 namespace vikey { namespace ui {

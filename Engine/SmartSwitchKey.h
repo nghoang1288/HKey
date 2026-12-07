@@ -6,6 +6,10 @@
 //  Copyright © 2019 Tuyen Mai. All rights reserved.
 //
 
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Update smart-switch storage declarations for Windows.
+//
+
 #ifndef SmartSwitchKey_h
 #define SmartSwitchKey_h
 

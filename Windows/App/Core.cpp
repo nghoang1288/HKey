@@ -1,3 +1,5 @@
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Add Macro expansion, TouchModel auto-correct + Backspace undo, Terminal delay, AutoCap, Game Mode, Alt+Z Chrome focus fix, and session reset fixes.
 #include "Core.h"
 #include "AutoCap.h"
 #include "Site.h"

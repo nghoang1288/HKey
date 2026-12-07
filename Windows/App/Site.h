@@ -1,4 +1,6 @@
 // Per-website memory: the host of the active tab of the browser in front, read through UI Automation.
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Declare HKey browser host and password-field polling API.
 #pragma once
 #include <windows.h>
 #include <string>

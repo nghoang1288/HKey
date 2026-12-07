@@ -1,4 +1,6 @@
 // Settings in HKCU\Software\HKey
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Declare Blacklist, Terminal delay, AutoCap, and migration preference helpers.
 #pragma once
 #include <windows.h>
 #include <string>

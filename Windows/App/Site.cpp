@@ -1,3 +1,5 @@
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Add password field protection and HKey site detection improvements.
 #include "Site.h"
 #include "Core.h"
 #include "Prefs.h"

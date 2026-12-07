@@ -1,3 +1,5 @@
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Declare HKey GitHub Releases updater and portable self-update helpers.
 #pragma once
 #include <windows.h>
 namespace vikey { namespace updater {

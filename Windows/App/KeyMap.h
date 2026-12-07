@@ -2,6 +2,8 @@
 // The engine is compiled with the macOS key codes on every platform; this is the only place
 // Windows codes are translated. Letters use VK_A..VK_Z, which already follow the active
 // layout (Dvorak etc.), so no extra layout compatibility step is needed for letters.
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Map only true VK_ESCAPE / editing keys instead of treating unknown system keys as KEY_ESC.
 #pragma once
 #include <windows.h>
 #include "Engine.h"

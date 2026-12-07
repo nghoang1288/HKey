@@ -5,6 +5,9 @@
 //  Created by Tuyen on 1/18/19.
 //  Copyright © 2019 Tuyen Mai. All rights reserved.
 //
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Use fixed-width uint64_t for Uint64 on Windows LLP64.
+//
 
 #ifndef DataType_h
 #define DataType_h

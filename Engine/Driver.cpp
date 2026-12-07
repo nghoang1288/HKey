@@ -2,6 +2,9 @@
 //  Driver.cpp
 //  Vikey
 //
+// Modified for HKey by nghoang1288, 2026-11-01 - 2026-12-07:
+//   - Pass Tab key state consistently in test driver.
+//
 
 #include "Driver.h"
 #include <cstring>

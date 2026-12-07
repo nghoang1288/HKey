@@ -46,7 +46,23 @@ pwsh Windows/build_portable.ps1
 
 ---
 
+## Kiểm tra file tải về
+
+Các bản phát hành từ CI được đính kèm `SHA256SUMS.txt` và build provenance attestation. Với các bản phát hành có attestation trên GitHub Releases:
+
+```bash
+gh attestation verify HKey-1.3.0-x64.exe -R nghoang1288/HKey
+```
+
+---
+
 ## Giấy phép & Ghi nhận
 
 HKey được phân phối theo giấy phép **GNU General Public License v3.0 (GPL-3.0)**.
 Dựa trên Vikey của Tony Dinh và OpenKey của Tuyên Mai.
+
+- Nguồn gốc & commit upstream: [UPSTREAM.md](UPSTREAM.md)
+- Thay đổi so với Vikey: [CHANGES_FROM_VIKEY.md](CHANGES_FROM_VIKEY.md)
+- Nhật ký quyết định của HKey: [DECISIONS.md](DECISIONS.md)
+- Lịch sử thay đổi: [CHANGELOG.md](CHANGELOG.md)
+- Ghi nhận chi tiết: [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)
