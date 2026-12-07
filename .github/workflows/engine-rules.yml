@@ -1,13 +1,17 @@
 name: Engine rules
-# Locks down the typing engine: every decided rule (DECISIONS.md) has tagged test cases,
+# Locks down the typing engine: every decided rule (docs/upstream/VIKEY_DECISIONS.md & DECISIONS.md) has tagged test cases,
 # plus golden snapshots of typing a mixed Vietnamese/English corpus and every syllable.
+permissions:
+  contents: read
+
 on:
   push:
   pull_request:
+
 jobs:
   check:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Rules, golden snapshots, Telex lock, metrics
         run: zsh Tools/autoswitch/check.sh
