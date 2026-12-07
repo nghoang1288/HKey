@@ -15,3 +15,17 @@ Windows/Tests/macro.txt
 Tools/certs/
 Tools/HKeyMacroSync-Final.cmd
 Windows/sign.ps1
+
+# Built test binaries in Tools/autoswitch (built by check.sh / CMake)
+Tools/autoswitch/driver/bench
+Tools/autoswitch/driver/drvlazy
+Tools/autoswitch/driver/undo_test
+Tools/autoswitch/sim/sim
+Tools/autoswitch/sim/sim0
+Tools/autoswitch/test/harness
+Tools/autoswitch/test/h0
+Tools/autoswitch/test/h10
+Tools/autoswitch/touch/touchsim
+# Update signing keys — never commit
+*.key
+*.seed
