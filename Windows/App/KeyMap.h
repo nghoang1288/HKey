@@ -8,7 +8,7 @@
 #include <windows.h>
 #include "Engine.h"
 
-namespace vikey {
+namespace hkey {
 
 inline Uint16 engineKey(DWORD vk) {
     switch (vk) {
@@ -90,4 +90,4 @@ inline WORD vkOf(Uint16 key) {
     }
 }
 
-} // namespace vikey
+} // namespace hkey

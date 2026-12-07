@@ -8,7 +8,7 @@
 #include <string>
 #include <functional>
 
-namespace vikey { namespace core {
+namespace hkey { namespace core {
 
 bool start();                       // install hooks on a dedicated high-priority hook thread
 void stop();
@@ -107,8 +107,4 @@ std::wstring typingLogPath();
 void flushTypingLog();
 void clearTypingLog();
 
-}} // namespace vikey::core
-
-namespace hkey { namespace core {
-    using namespace vikey::core;
-}}
+}} // namespace hkey::core

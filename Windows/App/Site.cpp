@@ -18,7 +18,7 @@
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "oleaut32.lib")
 
-namespace vikey { namespace site {
+namespace hkey { namespace site {
 
 bool isBrowser(const std::wstring& exeIn) {
     std::wstring exe = exeIn;
@@ -348,4 +348,4 @@ void poll() {
     wakeWorker();
 }
 
-}} // namespace vikey::site
+}} // namespace hkey::site

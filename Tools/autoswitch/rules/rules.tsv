@@ -122,3 +122,10 @@ D41	0	THUOWNGF VIEETJ 	THƯỜNG VIỆT 	1	the same, two words
 D41	0	HW IRS USA NASA 	HW IRS USA NASA 	0	unmarked acronyms stay as typed
 D42	1	e lieen heej been ASL 	e liên hệ bên ASL 	0	an acronym put back to its keys does not flip the word before it (bên ASL, not been ASL)
 D42	1	been USA 	bên USA 	0	the same with an acronym that is an English word
+H8	1	toans<<an	toan	1	deleting accented á removes its tone key s
+H8	1	vieetj<t	việt	1	deleting trailing consonant keeps vowel mark and tone
+H8	1	caanf<<a	ca	1	deleting ầ removes circumflex and tone key
+H8	1	nawngj<<<a	na	1	deleting ặ removes breve w and tone j
+H8	1	dduowcj<<a	đưa	1	deleting ợ keeps w needed by ư
+H8	1	huowng<<<	hư	1	deleting ơng from hương keeps ư with shared w
+H8	1	huowng<<<w	huw	1	typing w after hương<<< cleanly undoes ư to uw (not hưw)

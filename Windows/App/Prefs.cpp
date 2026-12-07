@@ -7,7 +7,7 @@
 #include <cwctype>
 #include <sstream>
 
-namespace vikey { namespace prefs {
+namespace hkey { namespace prefs {
 
 static const wchar_t* ROOT = L"Software\\HKey";
 
@@ -269,4 +269,4 @@ void migrateFromOpenKey() {
     RegCloseKey(h);
 }
 
-}} // namespace vikey::prefs
+}} // namespace hkey::prefs

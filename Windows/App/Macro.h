@@ -5,7 +5,7 @@
 #include <vector>
 #include <map>
 
-namespace vikey { namespace macro {
+namespace hkey { namespace macro {
 
 // Initialize macro system (loads macro.txt from portable dir or %APPDATA%\HKey\macro.txt)
 void init();
@@ -42,8 +42,4 @@ size_t count();
 // Testing helper to isolate and fixture macro table in RAM
 void setTableForTesting(const std::map<std::wstring, std::wstring>& table);
 
-}} // namespace vikey::macro
-
-namespace hkey { namespace macro {
-    using namespace vikey::macro;
-}}
+}} // namespace hkey::macro

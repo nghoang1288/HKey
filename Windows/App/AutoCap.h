@@ -3,7 +3,7 @@
 #include <string>
 #include "Engine.h"
 
-namespace vikey {
+namespace hkey {
 
 enum class AutoCapState {
     IDLE = 0,
@@ -139,4 +139,4 @@ struct AutoCapitalizeHelper {
     }
 };
 
-} // namespace vikey
+} // namespace hkey

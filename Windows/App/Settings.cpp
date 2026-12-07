@@ -41,8 +41,8 @@ namespace Gdiplus { using std::min; using std::max; }
 #pragma comment(lib, "dwrite.lib")
 using namespace Gdiplus;
 
-using namespace vikey;
-namespace vikey { namespace ui {
+using namespace hkey;
+namespace hkey { namespace ui {
 
 // ---- shared look ---------------------------------------------------------------------------
 static HFONT fBody, fBodyBold, fSmall, fWordmark, fTitle, fMono, fTitle2, fCallout, fMonoBold, fWordmark24;
@@ -1251,9 +1251,4 @@ void showTypingLog(HINSTANCE inst) {
     refreshLog(); centerOnMouseScreen(_logWin); bringToFront(_logWin);
 }
 
-}} // namespace
-
-
-namespace hkey { namespace ui {
-    using namespace vikey::ui;
-}}
+}} // namespace hkey::ui

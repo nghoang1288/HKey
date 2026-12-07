@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace vikey { namespace prefs {
+namespace hkey { namespace prefs {
 
 int getInt(const wchar_t* key, int fallback);
 bool has(const wchar_t* key);
@@ -44,8 +44,4 @@ void setAutoCapitalize(int on);
 /// Settings migration (OpenKey / Vikey)
 void migrateFromOpenKey();
 
-}} // namespace vikey::prefs
-
-namespace hkey { namespace prefs {
-    using namespace vikey::prefs;
-}}
+}} // namespace hkey::prefs

@@ -25,7 +25,7 @@
 #pragma comment(lib, "wintrust.lib")
 #pragma comment(lib, "bcrypt.lib")
 
-namespace vikey { namespace updater {
+namespace hkey { namespace updater {
 
 #if defined(_M_ARM64)
 static const wchar_t* ARCH = L"arm64";
@@ -994,8 +994,4 @@ bool installPendingAtLaunch() {
     return installPending(true);
 }
 
-}} // namespace vikey::updater
-
-namespace hkey { namespace updater {
-    using namespace vikey::updater;
-}}
+}} // namespace hkey::updater

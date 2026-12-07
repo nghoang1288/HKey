@@ -54,17 +54,17 @@ int wmain() {
 
     // Sandbox backup of registry prefs (RAII guarantees restore even on early failure)
     struct PrefsGuard {
-        bool origBlEnabled = vikey::prefs::isBlacklistEnabled();
-        std::vector<std::wstring> origBl = vikey::prefs::getBlacklist();
-        int origTermDelayEnabled = vikey::prefs::getTerminalDelayEnabled();
-        int origTermDelayMs = vikey::prefs::getTerminalDelayMs();
-        int origAutoCap = vikey::prefs::getAutoCapitalize();
+        bool origBlEnabled = hkey::prefs::isBlacklistEnabled();
+        std::vector<std::wstring> origBl = hkey::prefs::getBlacklist();
+        int origTermDelayEnabled = hkey::prefs::getTerminalDelayEnabled();
+        int origTermDelayMs = hkey::prefs::getTerminalDelayMs();
+        int origAutoCap = hkey::prefs::getAutoCapitalize();
         ~PrefsGuard() {
-            vikey::prefs::setBlacklistEnabled(origBlEnabled);
-            vikey::prefs::setBlacklist(origBl);
-            vikey::prefs::setTerminalDelayEnabled(origTermDelayEnabled);
-            vikey::prefs::setTerminalDelayMs(origTermDelayMs);
-            vikey::prefs::setAutoCapitalize(origAutoCap);
+            hkey::prefs::setBlacklistEnabled(origBlEnabled);
+            hkey::prefs::setBlacklist(origBl);
+            hkey::prefs::setTerminalDelayEnabled(origTermDelayEnabled);
+            hkey::prefs::setTerminalDelayMs(origTermDelayMs);
+            hkey::prefs::setAutoCapitalize(origAutoCap);
         }
     } prefsGuard;
 
@@ -144,7 +144,7 @@ int wmain() {
 
     // Test 3: Blacklist prefs
     printf("\n--- Test 3: Blacklist Prefs and Query ---\n");
-    using namespace vikey::prefs;
+    using namespace hkey::prefs;
     setBlacklistEnabled(true);
     if (!isBlacklistEnabled()) { printf("[FAIL] isBlacklistEnabled false\n"); failed++; }
     else printf("[PASS] isBlacklistEnabled == true\n");
@@ -192,7 +192,7 @@ int wmain() {
 
     // Test 4: Terminal and Electron App Detection
     printf("\n--- Test 4: Terminal and Electron App Detection ---\n");
-    using namespace vikey::core;
+    using namespace hkey::core;
     assert(isTerminalOrElectronApp(L"code.exe"));
     assert(isTerminalOrElectronApp(L"Code.exe"));
     assert(isTerminalOrElectronApp(L"C:\\Users\\User\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"));
@@ -233,7 +233,7 @@ int wmain() {
 
     // Test 6: Auto-Capitalization Helper State Machine
     printf("\n--- Test 6: Auto-Capitalization Helper State Machine ---\n");
-    vikey::AutoCapitalizeHelper ac;
+    hkey::AutoCapitalizeHelper ac;
 
     // Sentence 1: Period + Space + Letter -> AutoCap
     ac.reset();
@@ -328,13 +328,13 @@ int wmain() {
     printf("[PASS] Backspace immediate undo cancels auto-capitalization\n");
 
     // Sentence 11: Taskbar / tray windows must be ignored for smart switch while File Explorer & browsers are tracked
-    assert(vikey::core::isIgnoredSystemUiWindow(L"Shell_TrayWnd", L"explorer.exe"));
-    assert(vikey::core::isIgnoredSystemUiWindow(L"Shell_SecondaryTrayWnd", L"explorer.exe"));
-    assert(vikey::core::isIgnoredSystemUiWindow(L"NotifyIconOverflowWindow", L"explorer.exe"));
-    assert(vikey::core::isIgnoredSystemUiWindow(L"TopLevelWindowForOverflowXamlIsland", L"ShellHost.exe"));
-    assert(vikey::core::isIgnoredSystemUiWindow(L"Windows.UI.Core.CoreWindow", L"ShellExperienceHost.exe"));
-    assert(!vikey::core::isIgnoredSystemUiWindow(L"CabinetWClass", L"explorer.exe"));
-    assert(!vikey::core::isIgnoredSystemUiWindow(L"Chrome_WidgetWin_1", L"chrome.exe"));
+    assert(hkey::core::isIgnoredSystemUiWindow(L"Shell_TrayWnd", L"explorer.exe"));
+    assert(hkey::core::isIgnoredSystemUiWindow(L"Shell_SecondaryTrayWnd", L"explorer.exe"));
+    assert(hkey::core::isIgnoredSystemUiWindow(L"NotifyIconOverflowWindow", L"explorer.exe"));
+    assert(hkey::core::isIgnoredSystemUiWindow(L"TopLevelWindowForOverflowXamlIsland", L"ShellHost.exe"));
+    assert(hkey::core::isIgnoredSystemUiWindow(L"Windows.UI.Core.CoreWindow", L"ShellExperienceHost.exe"));
+    assert(!hkey::core::isIgnoredSystemUiWindow(L"CabinetWClass", L"explorer.exe"));
+    assert(!hkey::core::isIgnoredSystemUiWindow(L"Chrome_WidgetWin_1", L"chrome.exe"));
     printf("[PASS] Taskbar/tray windows ignored for SmartSwitch without blocking File Explorer/Chrome\n");
 
     // Test 7: Engine Edge Cases & Regression Coverage
@@ -445,16 +445,16 @@ int wmain() {
     // Test 8: KeyMap & AutoCap Edge Cases
     printf("\n--- Test 8: KeyMap & AutoCap Edge Cases ---\n");
     {
-        if (vikey::engineKey(VK_SNAPSHOT) == KEY_ESC ||
-            vikey::engineKey(VK_NUMLOCK) == KEY_ESC ||
-            vikey::engineKey(VK_SCROLL) == KEY_ESC) {
+        if (hkey::engineKey(VK_SNAPSHOT) == KEY_ESC ||
+            hkey::engineKey(VK_NUMLOCK) == KEY_ESC ||
+            hkey::engineKey(VK_SCROLL) == KEY_ESC) {
             printf("[FAIL] System keys (PrintScreen/NumLock/ScrollLock) wrongly mapped to KEY_ESC\n");
             failed++;
         } else {
             printf("[PASS] System keys no longer map to KEY_ESC\n");
         }
 
-        vikey::AutoCapitalizeHelper ac2;
+        hkey::AutoCapitalizeHelper ac2;
         ac2.reset();
         ac2.processKey(KEY_T, false, false, false);
         ac2.processKey(KEY_H, false, false, false);
@@ -598,13 +598,13 @@ int wmain() {
             printf("[PASS] Word snapshot ignores subwords after '.'\n");
         }
 
-        if (!vikey::core::isShellTerminalApp(L"windowsterminal.exe") ||
-            !vikey::core::isShellTerminalApp(L"pwsh.exe") ||
-            !vikey::core::isShellTerminalApp(L"cmd.exe") ||
-            vikey::core::isShellTerminalApp(L"chrome.exe") ||
-            vikey::core::isShellTerminalApp(L"discord.exe") ||
-            vikey::core::isShellTerminalApp(L"code.exe") ||
-            vikey::core::isShellTerminalApp(L"notepad.exe")) {
+        if (!hkey::core::isShellTerminalApp(L"windowsterminal.exe") ||
+            !hkey::core::isShellTerminalApp(L"pwsh.exe") ||
+            !hkey::core::isShellTerminalApp(L"cmd.exe") ||
+            hkey::core::isShellTerminalApp(L"chrome.exe") ||
+            hkey::core::isShellTerminalApp(L"discord.exe") ||
+            hkey::core::isShellTerminalApp(L"code.exe") ||
+            hkey::core::isShellTerminalApp(L"notepad.exe")) {
             printf("[FAIL] isShellTerminalApp classification mismatch\n");
             failed++;
         } else {
@@ -735,6 +735,42 @@ int wmain() {
             failed++;
         } else {
             printf("[PASS] 10e 'tieengs<' keeps KeyStates synced (raw=tieens)\n");
+        }
+
+        // 10f (H8): Backspace KeyStates sync & tone preservation with vCheckSpelling = 0
+        {
+            struct H8Case { const char* keys; const char* want; };
+            static const H8Case cases[] = {
+                {"toans<<an",   "toan"},
+                {"vieetj<t",    "việt"},
+                {"caanf<<a",    "ca"},
+                {"nawngj<<<a",  "na"},
+                {"dduowcj<<a",  "đưa"},
+                {"huowng<<<",   "hư"},
+                {"huowng<<<w",  "huw"},
+            };
+            VikeyDriver drv;
+            drv.autoSwitch = false;
+            vLanguage = 1;
+            vCheckSpelling = 0;
+            vSetCheckSpelling();
+            bool allOk = true;
+            for (const auto& c : cases) {
+                drv.resetContext();
+                std::u16string screen;
+                feedStr(drv, screen, c.keys);
+                std::string got = toUtf8Str(screen);
+                if (got != c.want) {
+                    printf("[FAIL] 10f H8 vCheckSpelling=0 '%s': got '%s', want '%s'\n", c.keys, got.c_str(), c.want);
+                    failed++;
+                    allOk = false;
+                }
+            }
+            vCheckSpelling = 1;
+            vSetCheckSpelling();
+            if (allOk) {
+                printf("[PASS] 10f H8 Backspace KeyStates sync (vCheckSpelling=0, 7 cases)\n");
+            }
         }
     }
 

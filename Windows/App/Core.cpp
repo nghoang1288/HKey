@@ -38,12 +38,12 @@ static int vTerminalDelayEnabled = 1;
 static int vTerminalDelayMs = 15;
 static int vAutoCapitalize = 1;
 static int vAutoCorrect = 1;
-static vikey::AutoCapitalizeHelper _autoCapHelper;
+static hkey::AutoCapitalizeHelper _autoCapHelper;
 static int vEmojiHotkey = 0;
 static std::atomic<bool> vEmojiOpen{false};
 static std::atomic<HWND> vEmojiWindow{nullptr};
 
-namespace vikey { namespace core {
+namespace hkey { namespace core {
 
 static void PlaySwitchSound(int language) {
     static const void* data[2] = {nullptr, nullptr};
@@ -172,6 +172,18 @@ static char _autoCorrectUndoneRaw[32] = {};
 
 static void StartEnglishWord(bool valid) { _enCount = 0; _enValid = valid; _enAfterShortcut = false; }
 static void ResetEnglishWord(bool valid) { _enAfterDouble = false; _undoneCount = 0; StartEnglishWord(valid); _enPrevN = 0; vAutoSwitchForget(); }
+
+// Reset TOÀN BỘ trạng thái gõ ở tầng app + engine.
+// Gọi ở mọi chỗ bắt đầu một "phiên gõ" mới (đổi app, đổi trang, đổi ngôn ngữ, chèn text từ ngoài...).
+// Chỗ nào cố ý giữ lại một phần trạng thái (ví dụ UndoAutoFix hoặc AutoCap sau macro) thì không dùng hàm này và ghi comment rõ lý do.
+static void ResetAllTypingState() {
+    ResetEnglishWord(true);
+    _autoFixUndo.active = false;
+    _autoCorrectUndoneRaw[0] = 0;
+    _autoCapHelper.reset();
+    macro::reset();
+    resetTypingSession();
+}
 
 // ---- Typing log ------------------------------------------------------------------------
 int vTypingLogKeys = 1, vTypingLogEnabled = 0;
@@ -561,7 +573,7 @@ static void ApplySmartSwitch() {
         vLanguage = _languageTemp & 0x01;
         VKLanguageChanged(false);
         TLContext(vLanguage);
-        resetTypingSession();
+        resetTypingSession(); // Caller (onForegroundChangedInternal / onSiteChangedInternal) handles app-layer state
     }
 }
 
@@ -595,8 +607,8 @@ static void onForegroundChangedInternal() {
     _autoCorrectUndoneRaw[0] = 0;
     updateOtherInputLanguage();
     if (!queryFrontMostApp()) return;
-    _siteHost.clear(); macro::reset(); _autoCapHelper.reset();
-    ResetEnglishWord(true); _autoFixUndo.active = false;
+    _siteHost.clear();
+    ResetAllTypingState();
     TLEndWord("app"); _tlApp = _frontApp;
     _tlWordLen = 0;
     site::pollPassword();
@@ -608,7 +620,7 @@ static void onForegroundChangedInternal() {
             _atomicBlacklistActive.store(true, std::memory_order_relaxed);
             vLanguage = 0;
             _atomicLanguage.store(0, std::memory_order_relaxed);
-            _autoFixUndo.active = false; _autoCapHelper.reset(); ResetEnglishWord(true);
+            ResetAllTypingState();
             VKLanguageChanged(false);
         }
     } else {
@@ -638,16 +650,8 @@ static void onSiteChangedInternal(const std::wstring& host) {
     int oldLang = vLanguage;
     if (vUseSmartSwitchKey && !_isBlacklistActive) ApplySmartSwitch();
 
-    if (vLanguage != oldLang) {
-        _autoCapHelper.reset();
-        ResetEnglishWord(true);
-        _autoFixUndo.active = false;
-        resetTypingSession();
-    } else if (vKeyCurrentWordLength() == 0) {
-        _autoCapHelper.reset();
-        ResetEnglishWord(true);
-        _autoFixUndo.active = false;
-        resetTypingSession();
+    if (vLanguage != oldLang || vKeyCurrentWordLength() == 0) {
+        ResetAllTypingState();
     }
 }
 
@@ -869,11 +873,6 @@ static bool checkHotKey(int hotKeyData, bool checkKeyCode, unsigned flagsToCheck
 }
 static void switchLanguage(const char* via) {
     PauseAutoSwitchAfterManual();
-    _autoFixUndo.active = false;
-    _autoCorrectUndoneRaw[0] = 0;
-    _autoCapHelper.reset();
-    macro::reset();
-    ResetEnglishWord(true);
     vLanguage = vLanguage == 0 ? 1 : 0;
     TLManual(via, vLanguage);
     if (HAS_BEEP(vSwitchKeyStatus)) {
@@ -881,17 +880,16 @@ static void switchLanguage(const char* via) {
         _async.pendingSoundLang = vLanguage;
     }
     VKLanguageChanged(true);
-    resetTypingSession();
+    ResetAllTypingState();
 }
 static void setLanguageByUserInternal(int lang) {
     if (vLanguage == lang) return;
-    PauseAutoSwitchAfterManual(); _autoFixUndo.active = false; _autoCorrectUndoneRaw[0] = 0; _autoCapHelper.reset(); macro::reset(); ResetEnglishWord(true);
-    vLanguage = lang ? 1 : 0; TLManual("menu", vLanguage); VKLanguageChanged(true); resetTypingSession();
+    PauseAutoSwitchAfterManual();
+    vLanguage = lang ? 1 : 0; TLManual("menu", vLanguage); VKLanguageChanged(true); ResetAllTypingState();
 }
 static void setLanguageQuietInternal(int lang) {
-    _autoFixUndo.active = false; _autoCorrectUndoneRaw[0] = 0; _autoCapHelper.reset(); macro::reset(); ResetEnglishWord(true);
     _autoPauseUntil = 0; vAutoSwitchByTyping = _cfg.autoSwitchByTyping;
-    vLanguage = lang ? 1 : 0; VKLanguageChanged(false); resetTypingSession();
+    vLanguage = lang ? 1 : 0; VKLanguageChanged(false); ResetAllTypingState();
 }
 
 // ---- Auto switch helpers (same as VikeyCore.mm) ---------------------------------------------
@@ -938,6 +936,7 @@ static bool UndoAutoFixWithBackspace() {
     }
     TLUndo();
     if (vLanguage != _autoFixUndo.language) { vLanguage = _autoFixUndo.language; VKLanguageChanged(true); }
+    // Partial reset on purpose: keep _autoCorrectUndoneRaw and restore _enKeys/_undoneKeys for immediate Backspace undo.
     resetTypingSession();
     ResetEnglishWord(false);
     strncpy(_autoCorrectUndoneRaw, undoneRaw, 31);
@@ -953,6 +952,7 @@ static bool UndoAutoFixWithBackspace() {
 }
 static void AutoSwitchTo(int language, const char* rule) {
     if (vLanguage == language) return;
+    // Partial reset on purpose: callers manage _autoFixUndo / English-word tracking (RememberAutoFix).
     TLAuto(rule, language); vLanguage = language; VKLanguageChanged(true); resetTypingSession(); vAutoSwitchForget();
 }
 
@@ -1096,6 +1096,7 @@ static bool TryAutoCorrectAtBreak(bool shift, const Uint32* enSnapKeys = nullptr
     strncpy(_autoFixUndo.rawForNoRepeat, raw, 31);
     _autoFixUndo.rawForNoRepeat[31] = 0;
 
+    // Partial reset on purpose: _autoFixUndo was just armed for Backspace undo, and delimiter AutoCap state stays intact.
     if (vAutoSwitchByTyping && cand[0].vietnamese != vLanguage) {
         AutoSwitchTo(cand[0].vietnamese, cand[0].vietnamese ? "autocorrect_to_vi" : "autocorrect_to_en");
     } else {
@@ -1280,10 +1281,7 @@ static LRESULT CALLBACK keyboardHook(int nCode, WPARAM wParam, LPARAM lParam) {
     if (_keycode == KEY_EMPTY) {
         _lastFlag = 0;
         _maskPendingMods = 0;
-        macro::reset();
-        _autoCapHelper.reset();
-        ResetEnglishWord(true);
-        resetTypingSession();
+        ResetAllTypingState();
         return CallNextHookEx(_kbHook, nCode, wParam, lParam);
     }
 
@@ -1358,6 +1356,7 @@ static LRESULT CALLBACK keyboardHook(int nCode, WPARAM wParam, LPARAM lParam) {
             batchDelimiterKey((WORD)k->vkCode, shift, _rawExtended);
             flushBatch();
 
+            // Partial reset on purpose: preserve _autoCapHelper delimiter state (e.g. '.' or Enter after macro).
             resetTypingSession();
             ResetEnglishWord(true);
             _autoFixUndo.active = false;
@@ -1485,12 +1484,12 @@ static LRESULT CALLBACK hookMsgProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         return 0;
     }
     case WM_HOOK_RESET_TYPING:
-        ResetEnglishWord(true); _autoFixUndo.active = false; _autoCorrectUndoneRaw[0] = 0; _autoCapHelper.reset(); macro::reset(); resetTypingSession();
+        ResetAllTypingState();
         return 0;
     case WM_HOOK_INSERT_TEXT: {
         auto* txt = (std::wstring*)lp;
         if (txt) {
-            ResetEnglishWord(true); _autoFixUndo.active = false; _autoCorrectUndoneRaw[0] = 0; _autoCapHelper.reset(); macro::reset(); resetTypingSession();
+            ResetAllTypingState();
             batchText(txt->c_str(), (int)txt->size());
             flushBatch();
             delete txt;
@@ -1698,4 +1697,4 @@ void resyncModifiers() {
     if (hw) PostMessageW(hw, WM_HOOK_RESYNC_MODS, 0, 0);
 }
 
-}} // namespace vikey::core
+}} // namespace hkey::core

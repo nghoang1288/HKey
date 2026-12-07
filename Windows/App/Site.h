@@ -5,7 +5,7 @@
 #include <windows.h>
 #include <string>
 
-namespace vikey { namespace site {
+namespace hkey { namespace site {
 bool isBrowser(const std::wstring& exe);
 void setNotificationWindow(HWND hwnd, UINT msg);
 /// Reads the address bar of the foreground browser; empty when not a browser or no URL.
@@ -21,8 +21,4 @@ void pollPassword();
 /// Background worker thread lifecycle
 void startBackgroundWorker();
 void stopBackgroundWorker();
-}}
-
-namespace hkey { namespace site {
-    using namespace vikey::site;
-}}
+}} // namespace hkey::site

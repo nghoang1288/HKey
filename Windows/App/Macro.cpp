@@ -10,7 +10,7 @@
 #include <atomic>
 #include <algorithm>
 
-namespace vikey { namespace macro {
+namespace hkey { namespace macro {
 
 using MacroTable = std::map<std::wstring, std::wstring>;
 static std::atomic<bool> _enabled{true};
@@ -442,4 +442,4 @@ void setTableForTesting(const std::map<std::wstring, std::wstring>& table) {
     _lastModTime.dwHighDateTime = 0xFFFFFFFF;
 }
 
-}} // namespace vikey::macro
+}} // namespace hkey::macro

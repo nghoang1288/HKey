@@ -24,7 +24,7 @@
 #pragma comment(lib, "dwrite.lib")
 #pragma comment(lib, "dwmapi.lib")
 
-namespace vikey { namespace emoji {
+namespace hkey { namespace emoji {
 
 // ---- data ------------------------------------------------------------------------------------
 struct Term {   // weight: name 3, keyword 2
@@ -644,4 +644,4 @@ void close() {
 }
 void languageChanged(int lang) { if (_vietnamese != (lang == 1)) { _vietnamese = lang == 1; if (_open) { doSearch(); InvalidateRect(_win, nullptr, FALSE); } } }
 
-}} // namespace vikey::emoji
+}} // namespace hkey::emoji
